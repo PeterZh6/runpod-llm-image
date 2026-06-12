@@ -8,9 +8,15 @@
 # the model and restores/backs up chat history.
 FROM ghcr.io/open-webui/open-webui:ollama
 
+# The base image installs Python deps into the SYSTEM python (uv pip install --system)
+# and keeps /usr/local/bin on PATH, so this puts the `hf` CLI on PATH too.
 # hf_transfer = parallel, fast downloads (same trick as the ComfyUI workflow).
 # huggingface_hub[hf_xet] provides the `hf` CLI used to restore/back up webui.db.
 RUN pip install --no-cache-dir -U "huggingface_hub[hf_xet]" hf_transfer
+
+# Build-time assertion: if `hf` is NOT on PATH, fail the CI build (red) instead of
+# discovering it only after spinning up a pod. The runtime script needs `hf`.
+RUN command -v hf
 
 ENV HF_HUB_ENABLE_HF_TRANSFER=1
 
